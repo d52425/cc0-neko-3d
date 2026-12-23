@@ -71,7 +71,7 @@
   .hint a{color:var(--pink-deep);font-weight:700}
   @media (prefers-color-scheme:dark){.hint a{color:#ff9dbd}}
   .tabs{max-width:840px;margin:8px auto 0;display:flex;gap:6px}
-  .tabs button{flex:1;min-height:46px;border-radius:14px;border:1px solid var(--line);
+  .tabs button{position:relative;flex:1;min-height:46px;border-radius:14px;border:1px solid var(--line);
     background:var(--panel);backdrop-filter:blur(12px);color:var(--ink);
     font-size:13px;font-weight:800;line-height:1.25;padding:5px 2px}
   .tabs button .ic{display:block;font-size:17px}
@@ -95,6 +95,16 @@
   .zcell.unknown{opacity:.5}
   .zcell .sub2{display:block;font-size:10.5px;color:var(--sub);font-weight:700}
   .zcell.sel{outline:2px solid var(--pink)}
+  .badge{position:absolute;top:3px;right:5px;background:var(--gold);color:#5a3800;
+    border-radius:99px;font-size:10px;padding:1px 7px;font-weight:900;display:none}
+  .wrow{display:flex;align-items:center;gap:8px;padding:7px 2px;
+    border-top:1px solid var(--line);flex-wrap:wrap}
+  .wrow .who{min-width:112px;font-weight:800;font-size:13px}
+  .wrow select{max-width:46vw}
+  .bar.stam{flex:none;width:72px;height:8px}
+  .bar.stam i{background:linear-gradient(90deg,#8fd8b0,#2fae8f)}
+  .bar.stam.low i{background:linear-gradient(90deg,#ffc94d,#f07818)}
+  .rate{font-size:11.5px;color:var(--sub);font-weight:700}
   #modal{position:fixed;inset:0;z-index:20;display:none;place-items:center;
     background:rgba(43,24,40,.55);backdrop-filter:blur(3px);padding:16px}
   #modal.on{display:grid}
@@ -186,7 +196,7 @@
 <header>
   <div>
     <h1><span class="cc0">CC0</span>四角ペットガチャ</h1>
-    <p class="lede">回して、育てて、レースとダンスで稼ぐ ／ ペットをタップで注目</p>
+    <p class="lede">回して、育てて、働かせて稼ぐ ／ ペットをタップで注目</p>
   </div>
   <div class="wallet">
     <span class="pill coin" id="coinPill">🪙 0</span>
@@ -211,19 +221,20 @@
         <button class="chip act" data-allanim="sleep" type="button">ねむる</button>
       </div>
       <p class="hint">ペットをタップすると注目。ドラッグで回転、ピンチ／ホイールでズーム。
-        出典：<a href="https://kenney.nl/assets/cube-pets" target="_blank" rel="noopener">Kenney「Cube Pets」3.0</a>（CC0・商用可）／ 表示 v8</p>
+        出典：<a href="https://kenney.nl/assets/cube-pets" target="_blank" rel="noopener">Kenney「Cube Pets」3.0</a>（CC0・商用可）／ 表示 v9</p>
     </section>
     <section class="tabpage" id="tab-gacha">
       <div class="row">
         <button class="chip big gold" id="pull1" type="button">1回 🪙100</button>
         <button class="chip big act" id="pull10" type="button">10回 🪙900</button>
         <button class="chip big" id="pullFree" type="button">デイリー無料</button>
+        <button class="chip big" id="pullTicket" type="button">🎫券で1回</button>
       </div>
       <div class="row"><span class="lab">天井</span><div class="bar gold"><i id="pityBar"></i></div>
         <span class="stat" id="pityText"></span></div>
       <p class="hint">★5 3% ／ ★4 9% ／ ★3 28% ／ ★2 35% ／ ★1 25%。色違いは2%。
         30回以内に新しい子が出なければ、30回目で未所持が確定。10回は★3以上が1匹確定。
-        被った子は「育てる」で3匹合成すると でか四角 に成長。</p>
+        被った子は「育てる」で3匹合成すると でか四角 に成長。ガチャ券は「しごと」の券探し・探検で手に入る。</p>
     </section>
     <section class="tabpage" id="tab-raise">
       <div class="row">
@@ -237,7 +248,7 @@
       <div class="row">
         <button class="chip act" id="petBtn" type="button">なでる</button>
         <button class="chip act" id="playBtn" type="button">あそぶ</button>
-        <span class="lab">ごはん 🪙15</span><span id="foodBtns"></span>
+        <span class="lab">ごはん</span><span id="foodBtns"></span>
       </div>
       <div class="row"><span class="lab">とくべつ</span><span id="specialBtns"></span></div>
       <div class="row">
@@ -246,18 +257,32 @@
       </div>
       <p class="hint" id="raiseHint"></p>
     </section>
+    <section class="tabpage" id="tab-work">
+      <div class="row"><b>🧺 収穫箱</b><span class="stat" id="pendingText"></span>
+        <span style="flex:1"></span>
+        <button class="chip gold" id="harvestBtn" type="button">収穫する</button></div>
+      <div class="row"><span class="lab">きれい度</span><div class="bar"><i id="cleanBar"></i></div>
+        <span class="stat" id="cleanText"></span></div>
+      <div class="row"><span class="stat" id="workStock"></span><span style="flex:1"></span>
+        <button class="chip act" id="autoAssign" type="button">おすすめ配置</button>
+        <button class="chip" id="allRest" type="button">全員やすむ</button></div>
+      <div id="workList"></div>
+      <p class="hint">仕事はアプリを閉じている間も進む（最大8時間分）。体力が尽きると眠って回復し、ごはんで体力も戻る。
+        きれい度70以上で全員のなつき度が少しずつ上がる。性格が合う仕事は◎で効率1.3倍。
+        でか四角・色違い・なつきLv・被りの手伝い・きれい度でも効率アップ。探検は帰還時におみやげ（まれに色違い化も）。</p>
+    </section>
     <section class="tabpage" id="tab-play">
       <div class="cards">
         <div class="card">
           <h3>🏁 ペットレース</h3>
           <p>注目中の子で出走。「連打！」ボタン（スペースキー可）で応援ブースト。
-            なつき度・でかさ・レア度が高いほど速い。1位🪙120／2位80／3位50／4位30。</p>
+            なつき度・でかさ・レア度が高いほど速い。レース練習の仕事でも速くなる。1位🪙120／2位80／3位50／4位30。</p>
           <button class="chip big act" id="raceBtn" type="button">レース開始</button>
         </div>
         <div class="card">
           <h3>💃 ダンスリズム</h3>
           <p>ノーツがラインに重なった瞬間にレーンをタップ（D F J Kキー可）。
-            PERFECTとコンボで🪙アップ、最大🪙160くらい。</p>
+            PERFECTとコンボで🪙アップ。ダンス練習の仕事で判定がやさしくなり報酬もアップ。</p>
           <button class="chip big act" id="danceBtn" type="button">ダンス開始</button>
         </div>
       </div>
@@ -274,6 +299,7 @@
     <button type="button" data-tab="room" class="on"><span class="ic">🏠</span>へや</button>
     <button type="button" data-tab="gacha"><span class="ic">🎰</span>ガチャ</button>
     <button type="button" data-tab="raise"><span class="ic">💗</span>育てる</button>
+    <button type="button" data-tab="work"><span class="ic">💼</span>しごと<span class="badge" id="workBadge">収穫!</span></button>
     <button type="button" data-tab="play"><span class="ic">🎮</span>あそぶ</button>
     <button type="button" data-tab="zukan"><span class="ic">📖</span>図鑑</button>
   </nav>
@@ -339,6 +365,17 @@ var LV_TH=[0,20,50,100,170,260]; /* Lv1..6 */
 var SPECIALS=[['wave','手を振る',2],['dance','ダンス',3],['spin','回る',4],
               ['jump','ジャンプ',5],['hover','浮く',6]];
 var PITY_MAX=30, SHINY_RATE=0.02;
+var JOBS=[
+ {id:'none',name:'のんびり',icon:'🌤️',anim:'idle'},
+ {id:'rest',name:'やすむ',icon:'💤',anim:'sleep'},
+ {id:'dig',name:'コイン掘り',icon:'⛏️',anim:'dig',apt:'げんき'},
+ {id:'food',name:'エサ集め',icon:'🌿',anim:'eat',apt:'くいしんぼう'},
+ {id:'ticket',name:'ガチャ券探し',icon:'🎫',anim:'sniff',apt:'あまえんぼう'},
+ {id:'clean',name:'お部屋掃除',icon:'🧹',anim:'walk',apt:'のんびり'},
+ {id:'race',name:'レース練習',icon:'🏃',anim:'run',apt:'げんき'},
+ {id:'dance',name:'ダンス練習',icon:'💃',anim:'dance',apt:'のんびり'},
+ {id:'expedition',name:'探検',icon:'🗺️',anim:'look-around',apt:'げんき'}];
+var JOB_BY_ID={};JOBS.forEach(function(j){JOB_BY_ID[j.id]=j;});
 var manifest=window.CUBE_PET_MANIFEST||[];
 var KEYS=manifest.map(function(e){return e[0];});
 var IDX={}; KEYS.forEach(function(k,i){IDX[k]=i;});
@@ -347,11 +384,15 @@ function todayStr(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)
 function randOf(a){return a[Math.floor(Math.random()*a.length)];}
 function newPetRecord(){
   return {count:1,shiny:false,aff:0,name:'',size:1,
-          pers:randOf(PERSONALITIES),fav:randOf(FOODS)[0]};
+          pers:randOf(PERSONALITIES),fav:randOf(FOODS)[0],
+          job:'none',stamina:100,trainRace:0,trainDance:0,
+          ticketProg:0,expProg:0,foodProg:0,exhausted:false};
 }
 function defaultState(){
   var s={coins:300,pity:0,totalPulls:0,dailyFreeDate:'',lastLogin:todayStr(),
-         selected:'cat',sound:true,pets:{}};
+         selected:'cat',sound:true,pets:{},
+         tickets:0,foodStock:{},clean:60,pending:{coins:0,food:{},tickets:0},
+         cleanAffAcc:0,lastWorkAt:Date.now()};
   s.pets.cat=newPetRecord(); s.pets.cat.aff=10;
   return s;
 }
@@ -368,6 +409,26 @@ try{
     }
   }
 }catch(e){/* storage unavailable: play in-memory */}
+/* v9 放置労働: 旧セーブにフィールドを補完（セーブキーは v8 のまま引き継ぐ） */
+if(typeof state.tickets!=='number')state.tickets=0;
+if(!state.foodStock)state.foodStock={};
+if(typeof state.clean!=='number')state.clean=60;
+if(!state.pending)state.pending={coins:0,food:{},tickets:0};
+if(!state.pending.food)state.pending.food={};
+if(typeof state.cleanAffAcc!=='number')state.cleanAffAcc=0;
+if(!state.lastWorkAt)state.lastWorkAt=Date.now();
+Object.keys(state.pets).forEach(function(k){
+  var r=state.pets[k];
+  if(!r.job)r.job='none';
+  if(typeof r.stamina!=='number')r.stamina=100;
+  if(typeof r.trainRace!=='number')r.trainRace=0;
+  if(typeof r.trainDance!=='number')r.trainDance=0;
+  if(typeof r.ticketProg!=='number')r.ticketProg=0;
+  if(typeof r.expProg!=='number')r.expProg=0;
+  if(typeof r.foodProg!=='number')r.foodProg=0;
+  if(typeof r.exhausted!=='boolean')r.exhausted=false;
+});
+var offlineInfo=catchUp(false);
 if(!state.pets[state.selected])state.selected=Object.keys(state.pets)[0];
 function save(){
   try{localStorage.setItem(SAVE_KEY,JSON.stringify(state));}catch(e){}
@@ -588,6 +649,7 @@ var sharedTex=null,shinyTex=null;
   img.src='data:image/png;base64,'+window.CUBE_COLORMAP_B64;
 })();
 function applyShiny(){
+  if(!pets)return;
   pets.forEach(function(p){
     if(!p)return;
     var rec=state.pets[p.key];
@@ -636,7 +698,7 @@ function playTemp(key,anim,ms){
   playOn(pet,anim,false);
   clearTimeout(pet.revertTimer);
   pet.revertTimer=setTimeout(function(){
-    if(mode==='room')playOn(pet,'idle',false);
+    if(mode==='room')playOn(pet,roomAnimFor(key),false);
   },ms||2200);
 }
 function addPet(i,gltf){
@@ -668,9 +730,11 @@ function loadAll(){
       if(i>=manifest.length){
         loadedAll=true;
         $('loading').classList.add('done');
-        layoutRoom();frameAll(true);renderAll();
-        if(loginBonus){
-          state.coins+=100;save();renderWallet();
+        layoutRoom();frameAll(true);renderAll();refreshRoomAnims();
+        if(loginBonus){state.coins+=100;save();renderWallet();}
+        if(offlineInfo&&offlineInfo.dt>600&&gainsExist(offlineInfo.rep)){
+          showOfflineModal(offlineInfo);sfxCoin();
+        }else if(loginBonus){
           toast('ログインボーナス 🪙100！デイリー無料ガチャも引けるよ');
           sfxCoin();
         }else if(ownedKeys().length===1&&state.totalPulls===0){
@@ -729,7 +793,7 @@ function setFocus(key,fly){
     state.selected=key;save();
     var rec=state.pets[key];
     $('tag').innerHTML=esc(dispName(key))+(rec&&rec.shiny?' ✨':'')+
-      '<small>'+esc(JP[key])+' ・ ★'+STAR[key]+' ・ なつきLv'+affLevel(rec?rec.aff:0)+'</small>';
+      '<small>'+esc(JP[key])+' ・ ★'+STAR[key]+' ・ なつきLv'+affLevel(rec?rec.aff:0)+jobLabel(rec)+'</small>';
     if(fly!==false&&mode==='room')framePet(key,false);
   }else{
     $('tag').style.visibility='hidden';
@@ -749,6 +813,8 @@ function renderWallet(){
   var free=state.dailyFreeDate!==todayStr();
   $('pullFree').disabled=!loadedAll||!free;
   $('pullFree').textContent=free?'デイリー無料':'デイリー済み';
+  $('pullTicket').disabled=!loadedAll||state.tickets<1;
+  $('pullTicket').textContent='🎫券で1回（×'+state.tickets+'）';
   $('pityBar').style.width=Math.min(100,state.pity/PITY_MAX*100)+'%';
   $('pityText').innerHTML=ownedKeys().length>=45
     ?'全45種コンプ！天井は★4以上確定'
@@ -760,7 +826,7 @@ function renderRoom(){
     $('roomSelName').textContent=dispName(key)+(rec.shiny?' ✨色違い':'');
     $('roomSelStat').innerHTML=esc(JP[key])+' <span class="stars">'+starStr(STAR[key])+
       '</span> なつきLv'+affLevel(rec.aff)+(rec.size>1?' ・ でか四角Lv'+rec.size:'')+
-      (rec.count>1?' ・ '+rec.count+'匹':'');
+      (rec.count>1?' ・ '+rec.count+'匹':'')+jobLabel(rec);
   }
 }
 function renderRaise(){
@@ -778,7 +844,10 @@ function renderRaise(){
   $('raiseStars').innerHTML=starStr(STAR[cur]);
   $('raiseStat').innerHTML='<b>'+esc(dispName(cur))+'</b>（'+esc(JP[cur])+'）'+
     (rec.shiny?' ✨色違い':'')+' ・ 性格：<b>'+rec.pers+'</b> ・ 好物：<b>'+rec.fav+'</b>'+
-    ' ・ '+rec.count+'匹'+(rec.size>1?' ・ でか四角Lv'+rec.size:'');
+    ' ・ '+rec.count+'匹'+(rec.size>1?' ・ でか四角Lv'+rec.size:'')+
+    ' ・ 体力<b>'+Math.round(rec.stamina)+'</b>'+jobLabel(rec)+
+    (rec.trainRace>=1?' ・ 🏃練習Lv'+Math.floor(rec.trainRace):'')+
+    (rec.trainDance>=1?' ・ 💃練習Lv'+Math.floor(rec.trainDance):'');
   var lv=affLevel(rec.aff);
   var lo=LV_TH[lv-1],hi=(lv<LV_TH.length)?LV_TH[lv]:null;
   $('affBar').style.width=(hi?Math.min(100,(rec.aff-lo)/(hi-lo)*100):100)+'%';
@@ -787,8 +856,10 @@ function renderRaise(){
   var fb=$('foodBtns');fb.innerHTML='';
   FOODS.forEach(function(f){
     var b=document.createElement('button');
-    b.type='button';b.className='chip';b.textContent=f[1]+f[0]+(rec.fav===f[0]?'💗':'');
-    b.disabled=state.coins<15;
+    var stock=state.foodStock[f[0]]||0;
+    b.type='button';b.className='chip';
+    b.textContent=f[1]+f[0]+(stock>0?('×'+stock):' 🪙15')+(rec.fav===f[0]?'💗':'');
+    b.disabled=stock<=0&&state.coins<15;
     b.addEventListener('click',function(){feed(f[0]);});
     fb.appendChild(b);fb.appendChild(document.createTextNode(' '));
   });
@@ -847,7 +918,7 @@ function renderZukan(){
     grid.appendChild(b);
   });
 }
-function renderAll(){renderWallet();renderRoom();renderRaise();renderPlayHint();renderZukan();}
+function renderAll(){renderWallet();renderRoom();renderRaise();renderPlayHint();renderZukan();renderWork();}
 
 /* tabs */
 function switchTab(name){
@@ -860,6 +931,7 @@ function switchTab(name){
   if(name==='zukan')renderZukan();
   if(name==='raise')renderRaise();
   if(name==='gacha')renderWallet();
+  if(name==='work')renderWork();
 }
 document.querySelectorAll('.tabs button').forEach(function(b){
   b.addEventListener('click',function(){switchTab(b.dataset.tab);audio();});
@@ -878,6 +950,8 @@ document.querySelectorAll('[data-allanim]').forEach(function(b){
     ownedKeys().forEach(function(k){
       var p=pets[IDX[k]];if(p)playOn(p,b.dataset.allanim,false);
     });
+    clearTimeout(window._allAnimTimer);
+    window._allAnimTimer=setTimeout(refreshRoomAnims,9000);
     sfxPop();
   });
 });
@@ -935,26 +1009,33 @@ $('nameSave').addEventListener('click',function(){
 $('petBtn').addEventListener('click',function(){
   var key=state.selected,rec=state.pets[key];if(!rec)return;
   var gain=rec.pers==='あまえんぼう'?4:2;
+  rec.stamina=Math.min(100,rec.stamina+8);
+  if(rec.exhausted&&rec.stamina>=40)rec.exhausted=false;
   playTemp(key,'positive',1700);sfxPop();
   addAff(key,gain,false);
 });
 $('playBtn').addEventListener('click',function(){
   var key=state.selected,rec=state.pets[key];if(!rec)return;
   var anims=['jump','spin','dance','shake','wave'];
+  rec.stamina=Math.max(5,rec.stamina-4);
   playTemp(key,randOf(anims),2400);sfxPop();
   addAff(key,rec.pers==='げんき'?5:3,false);
 });
 function feed(food){
   var key=state.selected,rec=state.pets[key];
-  if(!rec||state.coins<15)return;
-  state.coins-=15;
+  if(!rec)return;
+  if((state.foodStock[food]||0)>0)state.foodStock[food]-=1;
+  else if(state.coins>=15)state.coins-=15;
+  else{toast('🪙が足りない！エサ集めの仕事で集めよう');return;}
   var fav=rec.fav===food;
   var gain=fav?8:4;
   if(rec.pers==='くいしんぼう')gain=Math.round(gain*1.5);
+  rec.stamina=Math.min(100,rec.stamina+35);
+  if(rec.exhausted&&rec.stamina>=40)rec.exhausted=false;
   playTemp(key,'eat',2400);sfxCoin();
-  toast(fav?('💗 大好物の'+food+'！'):food+'を食べた');
+  toast((fav?('💗 大好物の'+food+'！'):food+'を食べた')+' 体力も回復');
   addAff(key,gain,true);
-  save();renderWallet();renderRaise();
+  save();renderWallet();renderRaise();refreshRoomAnims();
 }
 $('mergeBtn').addEventListener('click',function(){
   var key=state.selected,rec=state.pets[key];
@@ -972,6 +1053,313 @@ $('exchangeBtn').addEventListener('click',function(){
   save();renderAll();sfxCoin();
   toast('余った'+JP[key]+'を 🪙40 に交換した');
 });
+
+
+/* ---------- idle work （放置労働） ---------- */
+function jobOf(rec){return (rec&&JOB_BY_ID[rec.job])||JOB_BY_ID.none;}
+function jobLabel(rec){
+  if(!rec)return '';
+  if(rec.exhausted)return ' ・ 😴おやすみ中';
+  var j=jobOf(rec);
+  return j.id==='none'?'':' ・ '+j.icon+j.name;
+}
+function roomAnimFor(key){
+  var rec=state.pets[key];
+  if(!rec)return 'idle';
+  if(rec.exhausted)return 'sleep';
+  return jobOf(rec).anim;
+}
+function refreshRoomAnims(){
+  if(mode!=='room')return;
+  ownedKeys().forEach(function(k){
+    var p=pets[IDX[k]];if(p)playOn(p,roomAnimFor(k),false);
+  });
+}
+function effMult(rec,job){
+  var m=1;
+  if(job.apt&&rec.pers===job.apt)m*=1.3;
+  m*=1+(Math.min(rec.size,3)-1)*0.25;
+  m*=1+(affLevel(rec.aff)-1)*0.06;
+  if(rec.shiny)m*=1.15;
+  m*=1+Math.min(rec.count-1,4)*0.05;
+  m*=0.9+state.clean/500;
+  if(rec.stamina<25)m*=0.5;
+  return m;
+}
+function baseRate(jobId,star){
+  switch(jobId){
+    case 'dig':return 8+star*4;
+    case 'food':return 1+star*0.35;
+    case 'ticket':return 0.05+star*0.02;
+    case 'clean':return 5+star*2;
+    case 'race':case 'dance':return 5+star*2;
+    case 'expedition':return 9+star*3;
+    default:return 0;
+  }
+}
+function foodCount(obj){
+  var n=0;Object.keys(obj||{}).forEach(function(k){n+=obj[k]||0;});return n;
+}
+function expeditionEvent(key,rec,rep,online){
+  var bonus=Math.round(120+STAR[key]*60+Math.random()*50);
+  state.pending.coins+=bonus;rep.coins+=bonus;
+  var parts=['🪙'+bonus];
+  if(Math.random()<0.3){state.pending.tickets+=1;rep.tickets+=1;parts.push('🎫券1枚');}
+  for(var i=0;i<2;i++){
+    var f=randOf(FOODS)[0];
+    state.pending.food[f]=(state.pending.food[f]||0)+1;
+  }
+  rep.food+=2;parts.push('🌿エサ2個');
+  if(!rec.shiny&&Math.random()<0.08){
+    rec.shiny=true;parts.push('✨色違いになった！');applyShiny();
+  }
+  rec.aff+=5;
+  var msg='🗺️ '+dispName(key)+' が探検から帰還！'+parts.join('・');
+  rep.events.push(msg);
+  if(online){toast(msg);sfxFanfare(4);playTemp(key,'jump',2400);}
+}
+function processWork(dtSec,online){
+  var hours=dtSec/3600;
+  var rep={coins:0,food:0,tickets:0,events:[]};
+  state.clean=Math.max(0,state.clean-1.6*hours);
+  ownedKeys().forEach(function(key){
+    var rec=state.pets[key],job=jobOf(rec),star=STAR[key];
+    if(rec.exhausted){
+      rec.stamina=Math.min(100,rec.stamina+18*hours);
+      if(rec.stamina>=40)rec.exhausted=false;
+      return;
+    }
+    if(job.id==='none'){rec.stamina=Math.min(100,rec.stamina+14*hours);return;}
+    if(job.id==='rest'){rec.stamina=Math.min(100,rec.stamina+30*hours);return;}
+    var mult=effMult(rec,job),rate=baseRate(job.id,star)*mult;
+    if(job.id==='dig'){
+      var g=rate*hours;state.pending.coins+=g;rep.coins+=g;
+    }else if(job.id==='food'){
+      rec.foodProg+=rate*hours;
+      while(rec.foodProg>=1){
+        rec.foodProg-=1;
+        var f=Math.random()<0.5?rec.fav:randOf(FOODS)[0];
+        state.pending.food[f]=(state.pending.food[f]||0)+1;rep.food+=1;
+      }
+    }else if(job.id==='ticket'){
+      rec.ticketProg+=rate*hours;
+      while(rec.ticketProg>=1){
+        rec.ticketProg-=1;state.pending.tickets+=1;rep.tickets+=1;
+        if(online){toast('🎫 '+dispName(key)+' がガチャ券を見つけた！収穫箱へ');sfxFanfare(3);}
+      }
+    }else if(job.id==='clean'){
+      state.clean=Math.min(100,state.clean+rate*hours);
+    }else if(job.id==='race'){
+      rec.trainRace=Math.min(100,rec.trainRace+rate*hours);
+    }else if(job.id==='dance'){
+      rec.trainDance=Math.min(100,rec.trainDance+rate*hours);
+    }else if(job.id==='expedition'){
+      var tg=(3+star*1.5)*mult*hours;
+      state.pending.coins+=tg;rep.coins+=tg;
+      rec.expProg+=rate*hours;
+      while(rec.expProg>=100){
+        rec.expProg-=100;expeditionEvent(key,rec,rep,online);
+      }
+    }
+    var drain=(job.id==='expedition')?20:((job.id==='race'||job.id==='dance')?16:13);
+    rec.stamina-=drain*hours;
+    if(rec.stamina<=0){
+      rec.stamina=0;rec.exhausted=true;
+      if(online)toast('😴 '+dispName(key)+' は疲れて眠っちゃった');
+    }
+  });
+  if(state.clean>=70)state.cleanAffAcc+=hours;
+  else if(state.clean>=40)state.cleanAffAcc+=hours*0.4;
+  while(state.cleanAffAcc>=1){
+    state.cleanAffAcc-=1;
+    ownedKeys().forEach(function(k){state.pets[k].aff+=1;});
+  }
+  return rep;
+}
+function catchUp(online){
+  var now=Date.now();
+  if(!state.lastWorkAt){state.lastWorkAt=now;return null;}
+  var dt=(now-state.lastWorkAt)/1000;
+  if(dt<1)return null;
+  var capped=Math.min(dt,8*3600); /* オフライン蓄積は最大8時間分 */
+  var rep=processWork(capped,online);
+  state.lastWorkAt=now;
+  return {rep:rep,dt:capped};
+}
+function gainsExist(rep){
+  return Math.floor(rep.coins)>0||rep.food>0||rep.tickets>0||rep.events.length>0;
+}
+function harvest(){
+  var c=Math.floor(state.pending.coins);
+  var fc=foodCount(state.pending.food),t=state.pending.tickets;
+  if(c<=0&&fc<=0&&t<=0){toast('収穫箱はまだ空っぽ。仕事を割り当てて待とう');return;}
+  state.coins+=c;state.pending.coins-=c;
+  Object.keys(state.pending.food).forEach(function(f){
+    state.foodStock[f]=(state.foodStock[f]||0)+state.pending.food[f];
+  });
+  state.pending.food={};
+  state.tickets+=t;state.pending.tickets=0;
+  save();renderAll();sfxCoin();
+  var parts=[];
+  if(c>0)parts.push('🪙'+c);
+  if(fc>0)parts.push('🌿エサ'+fc+'個');
+  if(t>0)parts.push('🎫券'+t+'枚');
+  toast('🧺 収穫！'+parts.join('・'));
+}
+function showOfflineModal(info){
+  var rep=info.rep,hrs=info.dt/3600;
+  var timeText=hrs>=1?(Math.round(hrs*10)/10)+'時間':Math.round(info.dt/60)+'分';
+  var ev=rep.events.map(function(e){return '<p>'+esc(e)+'</p>';}).join('');
+  var box=$('modalBox');
+  box.innerHTML='<div class="reveal-em">🌅</div><div class="reveal-name">おかえり！</div>'+
+    '<p class="stat">'+timeText+'のあいだ、みんな働いてたよ</p>'+ev+
+    '<p>増えた分：🪙'+Math.floor(rep.coins)+' ・ 🌿エサ'+rep.food+'個 ・ 🎫券'+rep.tickets+'枚</p>'+
+    (loginBonus?'<p>ログインボーナス 🪙100 も入ってるよ</p>':'')+
+    '<div class="row" style="justify-content:center;margin-top:12px">'+
+    '<button class="chip big gold" id="offlineHarvest" type="button">収穫して受け取る</button>'+
+    '<button class="chip big" id="offlineLater" type="button">あとで</button></div>';
+  $('modal').classList.add('on');
+  $('offlineHarvest').addEventListener('click',function(){
+    $('modal').classList.remove('on');harvest();
+  });
+  $('offlineLater').addEventListener('click',function(){
+    $('modal').classList.remove('on');renderAll();
+  });
+}
+function rateText(key,rec){
+  if(rec.exhausted)return '😴 疲れて眠ってる（体力40で復帰）';
+  var job=jobOf(rec);
+  var apt=(job.apt&&job.apt===rec.pers)?' ◎適性':'';
+  var rate=baseRate(job.id,STAR[key])*effMult(rec,job);
+  switch(job.id){
+    case 'none':return '🌤️ のんびり中（体力ゆっくり回復）';
+    case 'rest':return '💤 体力を速く回復中';
+    case 'dig':return '⛏️ 🪙約'+Math.round(rate)+'/時'+apt;
+    case 'food':return '🌿 エサ約'+rate.toFixed(1)+'個/時（好物多め）'+apt;
+    case 'ticket':return '🎫 約'+Math.max(1,Math.round(1/rate))+'時間に1枚（進捗'+
+      Math.floor(rec.ticketProg*100)+'%）'+apt;
+    case 'clean':return '🧹 きれい度+'+Math.round(rate)+'/時'+apt;
+    case 'race':return '🏃 練習Lv'+Math.floor(rec.trainRace)+
+      '（速さ+'+(rec.trainRace*0.0015).toFixed(2)+'）'+apt;
+    case 'dance':return '💃 練習Lv'+Math.floor(rec.trainDance)+
+      '（報酬+'+Math.round(rec.trainDance*0.3)+'%）'+apt;
+    case 'expedition':return '🗺️ 帰還まで約'+
+      Math.max(1,Math.round((100-rec.expProg)/rate))+'時間（進捗'+
+      Math.floor(rec.expProg)+'%）'+apt;
+    default:return '';
+  }
+}
+function renderWork(){
+  var list=$('workList');if(!list)return;
+  list.innerHTML='';
+  roomOrder().forEach(function(key){
+    var rec=state.pets[key];
+    var row=document.createElement('div');row.className='wrow';
+    var who=document.createElement('span');who.className='who';
+    who.innerHTML=(EM[key]||'')+' '+esc(dispName(key))+
+      ' <span class="stars">'+starStr(STAR[key])+'</span>';
+    row.appendChild(who);
+    var bar=document.createElement('div');
+    bar.className='bar stam'+(rec.stamina<25?' low':'');
+    var fill=document.createElement('i');
+    fill.style.width=Math.round(rec.stamina)+'%';
+    fill.setAttribute('data-stam',key);
+    bar.appendChild(fill);row.appendChild(bar);
+    var stamNum=document.createElement('span');stamNum.className='rate';
+    stamNum.setAttribute('data-stamnum',key);
+    stamNum.textContent='体力'+Math.round(rec.stamina);
+    row.appendChild(stamNum);
+    var sel=document.createElement('select');
+    sel.setAttribute('aria-label',dispName(key)+'の仕事');
+    JOBS.forEach(function(j){
+      var o=document.createElement('option');o.value=j.id;
+      o.textContent=j.icon+' '+j.name+((j.apt&&j.apt===rec.pers)?' ◎':'');
+      sel.appendChild(o);
+    });
+    sel.value=rec.job||'none';
+    sel.addEventListener('change',function(){
+      rec.job=sel.value;
+      if(rec.exhausted&&rec.stamina>=40)rec.exhausted=false;
+      save();refreshRoomAnims();renderWork();renderRoom();
+    });
+    row.appendChild(sel);
+    var rate=document.createElement('span');rate.className='rate';
+    rate.setAttribute('data-rate',key);
+    rate.textContent=rateText(key,rec);
+    row.appendChild(rate);
+    list.appendChild(row);
+  });
+  updateWorkSummary();
+}
+function updateWorkSummary(){
+  if(!$('pendingText'))return;
+  var pc=Math.floor(state.pending.coins);
+  $('pendingText').textContent='🪙'+pc+' ・ 🌿エサ'+foodCount(state.pending.food)+
+    '個 ・ 🎫券'+state.pending.tickets+'枚';
+  $('cleanBar').style.width=Math.round(state.clean)+'%';
+  $('cleanText').textContent=Math.round(state.clean)+
+    (state.clean>=70?' ✨なつき度UP中':(state.clean>=40?'':' 汚れてきた…'));
+  var working=ownedKeys().filter(function(k){
+    var j=state.pets[k].job;return j&&j!=='none'&&j!=='rest';
+  }).length;
+  $('workStock').textContent='所持：🎫券'+state.tickets+'枚 ・ 🌿エサ'+
+    foodCount(state.foodStock)+'個 ・ 働いてる子 '+working+'/'+ownedKeys().length+'匹';
+  $('harvestBtn').disabled=pc<=0&&foodCount(state.pending.food)<=0&&state.pending.tickets<=0;
+  $('workBadge').style.display=(pc>=20||state.pending.tickets>=1)?'block':'none';
+  document.querySelectorAll('[data-stam]').forEach(function(el){
+    var r=state.pets[el.getAttribute('data-stam')];
+    if(r)el.style.width=Math.round(r.stamina)+'%';
+  });
+  document.querySelectorAll('[data-stamnum]').forEach(function(el){
+    var r=state.pets[el.getAttribute('data-stamnum')];
+    if(r)el.textContent='体力'+Math.round(r.stamina);
+  });
+  document.querySelectorAll('[data-rate]').forEach(function(el){
+    var k=el.getAttribute('data-rate'),r=state.pets[k];
+    if(r)el.textContent=rateText(k,r);
+  });
+}
+$('harvestBtn').addEventListener('click',function(){audio();harvest();});
+$('autoAssign').addEventListener('click',function(){
+  var weights={dig:3,food:1.5,ticket:1,clean:1,race:1,dance:1,expedition:1.5};
+  var counts={};
+  roomOrder().forEach(function(key){
+    var rec=state.pets[key];
+    if(rec.exhausted||rec.stamina<20){rec.job='rest';return;}
+    var best=null,bestScore=-1;
+    JOBS.forEach(function(j){
+      if(!weights[j.id])return;
+      if(j.id==='race'&&rec.trainRace>=100)return;
+      if(j.id==='dance'&&rec.trainDance>=100)return;
+      var score=((j.apt&&j.apt===rec.pers)?1.3:1)*weights[j.id]/(1+(counts[j.id]||0));
+      if(score>bestScore){bestScore=score;best=j.id;}
+    });
+    rec.job=best||'dig';
+    counts[rec.job]=(counts[rec.job]||0)+1;
+  });
+  save();refreshRoomAnims();renderWork();renderRoom();
+  toast('💼 おすすめ配置にしたよ');sfxPop();
+});
+$('allRest').addEventListener('click',function(){
+  ownedKeys().forEach(function(k){state.pets[k].job='rest';});
+  save();refreshRoomAnims();renderWork();renderRoom();
+  toast('💤 みんなおやすみ');
+});
+var workTickCount=0,lastExhaustedSig='';
+setInterval(function(){
+  var info=catchUp(true);
+  if(info&&info.dt>600&&gainsExist(info.rep)&&mode==='room'&&
+     !$('modal').classList.contains('on'))showOfflineModal(info);
+  updateWorkSummary();
+  var sig=ownedKeys().map(function(k){return state.pets[k].exhausted?'1':'0';}).join('');
+  if(sig!==lastExhaustedSig){lastExhaustedSig=sig;refreshRoomAnims();}
+  workTickCount+=1;
+  if(workTickCount%15===0)save();
+},1000);
+document.addEventListener('visibilitychange',function(){
+  if(document.hidden){catchUp(false);save();}
+});
+window.addEventListener('beforeunload',function(){catchUp(false);save();});
 
 /* ---------- gacha ---------- */
 function rollStar(minStar){
@@ -1009,10 +1397,15 @@ function rollOne(opts){
 }
 function doPulls(n,free){
   if(!loadedAll||mode!=='room')return;
+  var useTicket=(free==='ticket');
   var cost=free?0:(n===10?900:100);
-  if(state.coins<cost){toast('🪙が足りない！ミニゲームで稼ごう');return;}
+  if(useTicket&&state.tickets<1){
+    toast('ガチャ券がない！券探しの仕事か探検で手に入れよう');return;
+  }
+  if(state.coins<cost){toast('🪙が足りない！ミニゲームや仕事で稼ごう');return;}
   state.coins-=cost;
-  if(free)state.dailyFreeDate=todayStr();
+  if(useTicket)state.tickets-=1;
+  if(free===true)state.dailyFreeDate=todayStr();
   var results=[];
   for(var i=0;i<n;i++){
     var minStar=1;
@@ -1025,6 +1418,7 @@ function doPulls(n,free){
 $('pull1').addEventListener('click',function(){audio();doPulls(1,false);});
 $('pull10').addEventListener('click',function(){audio();doPulls(10,false);});
 $('pullFree').addEventListener('click',function(){audio();doPulls(1,true);});
+$('pullTicket').addEventListener('click',function(){audio();doPulls(1,'ticket');});
 
 function resultBadges(r){
   var s='';
@@ -1104,7 +1498,7 @@ function exitGame(){
     if(holders[i]){holders[i].rotation.y=0;}
     var p=pets[i];if(p)playOn(p,'idle',false);
   });
-  layoutRoom();renderAll();
+  layoutRoom();renderAll();refreshRoomAnims();
   if(focusedKey&&state.pets[focusedKey])framePet(focusedKey,false);
   else frameAll(false);
 }
@@ -1136,7 +1530,8 @@ function startRace(){
   var rec=state.pets[playerKey];
   var lv=affLevel(rec.aff);
   var playerBase=1.62+lv*0.07+(rec.size-1)*0.14+STAR[playerKey]*0.035+
-    (rec.pers==='げんき'?0.13:0);
+    (rec.pers==='げんき'?0.13:0)+rec.trainRace*0.0015;
+  rec.stamina=Math.max(5,rec.stamina-8);save();
   race={t:0,count:3.2,phase:'count',boost:0,finished:0,playerRank:0,rewarded:false,
         playerKey:playerKey,racers:[]};
   KEYS.forEach(function(k,i){if(holders[i])holders[i].visible=false;});
@@ -1214,6 +1609,8 @@ function finishRace(rank){
   if(rank===1)sfxFanfare(5);
   var lines=['<b>'+dispName(key)+'</b> は <b>'+rank+'位</b>！',
              '賞金 🪙'+reward+' ゲット'];
+  if(state.pets[key].trainRace>=10)
+    lines.push('🏃 レース練習Lv'+Math.floor(state.pets[key].trainRace)+'の成果！');
   showResult(rank===1?'🏆 優勝！':'🏁 ゴール！',lines,'もう一度レース',startRace);
   addAff(key,rank===1?6:3,true);
   renderAll();
@@ -1245,6 +1642,8 @@ function startDance(){
   var playerKey=state.selected;
   if(!state.pets[playerKey])playerKey=ownedKeys()[0];
   enterGame('dance');
+  var drec=state.pets[playerKey];
+  drec.stamina=Math.max(5,drec.stamina-8);save();
   trackGroup.visible=false;stageGroup.visible=true;
   layoutRoom();
   /* player front-center, others dance behind */
@@ -1265,7 +1664,9 @@ function startDance(){
   }
   dance={t:0,notes:notes,score:0,combo:0,maxCombo:0,perfect:0,good:0,miss:0,
          playerKey:playerKey,phase:'run',lastBeat:-1,rewarded:false,
-         window:(state.pets[playerKey].pers==='のんびり')?0.23:0.19};
+         window:((state.pets[playerKey].pers==='のんびり')?0.23:0.19)+
+           state.pets[playerKey].trainDance*0.0004,
+         trainBonus:state.pets[playerKey].trainDance*0.003};
   $('hudTitle').textContent='💃 ダンスリズム';
   $('hudSub').textContent='スコア 0 ・ コンボ 0';
   $('judge').textContent='';
@@ -1344,7 +1745,8 @@ function updateDance(dt){
 function finishDance(){
   if(!dance||dance.rewarded)return;
   dance.rewarded=true;dance.phase='done';
-  var reward=Math.min(170,30+dance.perfect*4+dance.good*2+Math.floor(dance.maxCombo/2));
+  var reward=Math.floor(Math.min(170,30+dance.perfect*4+dance.good*2+
+    Math.floor(dance.maxCombo/2))*(1+(dance.trainBonus||0)));
   state.coins+=reward;
   var key=dance.playerKey;
   save();renderWallet();sfxCoin();
@@ -1352,6 +1754,9 @@ function finishDance(){
   var lines=['スコア <b>'+dance.score+'</b>（PERFECT '+dance.perfect+
              ' / GOOD '+dance.good+' / MISS '+dance.miss+'）',
              '最大コンボ '+dance.maxCombo+' ・ 🪙'+reward+' ゲット'];
+  if(state.pets[dance.playerKey].trainDance>=10)
+    lines.push('💃 ダンス練習Lv'+Math.floor(state.pets[dance.playerKey].trainDance)+
+      'で報酬アップ！');
   showResult(dance.miss===0?'🌟 フルコンボ！':'💃 おつかれさま！',lines,
              'もう一度ダンス',startDance);
   addAff(key,4,true);
@@ -1378,7 +1783,7 @@ $('resetBtn').addEventListener('click',function(){
   try{localStorage.removeItem(SAVE_KEY);}catch(e){}
   state=defaultState();save();
   focusedKey=null;
-  layoutRoom();frameAll(false);renderAll();setFocus('cat',false);
+  layoutRoom();frameAll(false);renderAll();refreshRoomAnims();setFocus('cat',false);
   switchTab('room');
   toast('最初からスタート！ねこと🪙300');
 });
